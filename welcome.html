@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Anime & TV Series Tracker</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+padding:20px;
+}
+
+.dark{
+background:#1e1e1e;
+color:white;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+}
+
+input,select,button,textarea{
+padding:6px;
+margin:4px;
+}
+
+.show{
+background:white;
+padding:10px;
+margin:10px 0;
+border-radius:6px;
+}
+
+.dark .show{
+background:#333;
+}
+
+.review{
+font-size:14px;
+color:#444;
+}
+
+.spoiler{
+background:black;
+color:black;
+padding:5px;
+cursor:pointer;
+}
+
+.spoiler.show{
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Anime & TV Series Tracker</h1>
+
+<button onclick="toggleMode()">Dark / Light Mode</button>
+
+<h2>Add Show</h2>
+
+<input id="title" placeholder="Show Title">
+
+<select id="category">
+<option>Watching</option>
+<option>Completed</option>
+<option>On Hold</option>
+<option>Dropped</option>
+<option>Plan to Watch</option>
+</select>
+
+<input id="total" type="number" placeholder="Total Episodes">
+
+<input id="genre" placeholder="Genre Tag">
+
+<button onclick="addShow()">Add Show</button>
+
+<hr>
+
+<h2>Filter by Genre</h2>
+
+<input id="filter" placeholder="Enter genre">
+
+<button onclick="filterShows()">Filter</button>
+
+<button onclick="displayShows()">Reset</button>
+
+<hr>
+
+<h2>Your Watchlist</h2>
+
+<div id="list"></div>
+
+<hr>
+
+<h2>Poll</h2>
+
+<p>Which genre do you like most?</p>
+
+<button onclick="vote('Action')">Action</button>
+<button onclick="vote('Comedy')">Comedy</button>
+<button onclick="vote('Drama')">Drama</button>
+
+<p id="pollResult"></p>
+
+<hr>
+
+<h2>Analytics Dashboard</h2>
+
+<p id="stats"></p>
+
+<hr>
+
+<button onclick="shareList()">Share Watchlist</button>
+
+</div>
+
+<script>
+
+let shows=[]
+
+let pollVotes={
+Action:0,
+Comedy:0,
+Drama:0
+}
+
+function addShow(){
+
+let title=document.getElementById("title").value
+let category=document.getElementById("category").value
+let total=parseInt(document.getElementById("total").value)
+let genre=document.getElementById("genre").value
+
+let show={
+title:title,
+category:category,
+total:total,
+watched:0,
+genre:genre,
+reviews:[]
+}
+
+shows.push(show)
+
+setReminder(title)
+
+displayShows()
+
+}
+
+function watchEpisode(i){
+
+if(shows[i].watched < shows[i].total){
+shows[i].watched++
+}
+
+displayShows()
+
+}
+
+function deleteShow(i){
+
+shows.splice(i,1)
+
+displayShows()
+
+}
+
+function addReview(i){
+
+let review=prompt("Enter review")
+
+shows[i].reviews.push(review)
+
+displayShows()
+
+}
+
+function displayShows(){
+
+let html=""
+
+for(let i=0;i<shows.length;i++){
+
+html+=
+
+<div class="show">
+
+<h3>${shows[i].title}</h3>
+
+<p>Category: ${shows[i].category}</p>
+
+<p>Genre: ${shows[i].genre}</p>
+
+<p>Progress: ${shows[i].watched}/${shows[i].total}</p>
+
+<button onclick="watchEpisode(${i})">
+Watch Episode
+</button>
+
+<button onclick="addReview(${i})">
+Add Review
+</button>
+
+<button onclick="deleteShow(${i})">
+Delete
+</button>
+
+<div class="review">
+Reviews: ${shows[i].reviews.join("<br>")}
+</div>
+
+<p>Spoiler:</p>
+
+<div class="spoiler" onclick="revealSpoiler(this)">
+Hero dies in final episode
+</div>
+
+</div>
+
+
+}
+
+document.getElementById("list").innerHTML=html
+
+updateStats()
+
+}
+
+function revealSpoiler(el){
+
+el.classList.toggle("show")
+
+}
+
+function toggleMode(){
+
+document.body.classList.toggle("dark")
+
+}
+
+function vote(type){
+
+pollVotes[type]++
+
+document.getElementById("pollResult").innerText=
+
+"Action: "+pollVotes.Action+
+" | Comedy: "+pollVotes.Comedy+
+" | Drama: "+pollVotes.Drama
+
+}
+
+function filterShows(){
+
+let genre=document.getElementById("filter").value
+
+let filtered=shows.filter(s=>s.genre==genre)
+
+let html=""
+
+filtered.forEach((s,i)=>{
+
+html+=
+<div class="show">
+
+<h3>${s.title}</h3>
+<p>${s.genre}</p>
+
+</div>
+
+
+})
+
+document.getElementById("list").innerHTML=html
+
+}
+
+function shareList(){
+
+let text="My Watchlist:\n"
+
+shows.forEach(s=>{
+
+text+=s.title+" ("+s.watched+"/"+s.total+")\n"
+
+})
+
+navigator.clipboard.writeText(text)
+
+alert("Watchlist copied to clipboard!")
+
+}
+
+function updateStats(){
+
+let totalShows=shows.length
+
+let totalWatched=0
+
+shows.forEach(s=>{
+
+totalWatched+=s.watched
+
+})
+
+document.getElementById("stats").innerText=
+
+"Total Shows: "+totalShows+
+" | Episodes Watched: "+totalWatched
+
+}
+
+function setReminder(title){
+
+setTimeout(()=>{
+
+alert("Reminder: Watch next episode of "+title)
+
+},10000)
+
+}
+
+</script>
+
+</body>
+</html>
